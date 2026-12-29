@@ -1,0 +1,15 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import { registerSchema, vehicleSchema, requestSchema, validDate, dollars, monthlyPayment } from '../lib/validation';
+import { hashPassword, verifyPassword } from '../lib/auth';
+import { inventoryQuery } from '../lib/inventory';
+test('registration never permits public role elevation',()=>{assert.equal(registerSchema.safeParse({name:'Test Customer',email:'test@example.com',password:'very-long-test-password',role:'ADMIN'}).success,false);});
+test('registration validates and normalizes email',()=>{const v=registerSchema.parse({name:'Test Customer',email:'TEST@example.com',password:'very-long-test-password'});assert.equal(v.email,'test@example.com');assert.equal(registerSchema.safeParse({...v,password:'short'}).success,false);});
+test('scrypt hashes with independent salts and verifies',async()=>{const a=await hashPassword('example-password-long'),b=await hashPassword('example-password-long');assert.notEqual(a,b);assert.equal(await verifyPassword('example-password-long',a),true);assert.equal(await verifyPassword('wrong-password',a),false);});
+test('request validation rejects bad email, phone and short messages',()=>{assert.equal(requestSchema.safeParse({customerName:'Test',email:'bad',phone:'123',message:'hi'}).success,false);});
+test('dates reject impossible, past and far-future values',()=>{assert.equal(validDate('2027-02-30'),false);assert.equal(validDate('2000-01-01'),false);assert.equal(validDate('2099-12-12'),false);assert.equal(validDate(new Date().toISOString().slice(0,10)),true);});
+test('money uses integer cents and USD formatting',()=>{assert.equal(dollars(4290000),'$42,900');assert.equal(monthlyPayment(600000,0,0,60),100);assert.ok(monthlyPayment(600000,0,6,60)>100);});
+test('inventory combines filters and bounds pagination',()=>{const q=inventoryQuery(new URLSearchParams('brand=BMW&state=TX&maxPrice=50000&page=2&sort=price-low'));assert.deepEqual(q.where.price,{lte:5000000});assert.equal(q.skip,9);assert.deepEqual(q.where.state,{equals:'TX',mode:'insensitive'});});
+test('negative or nonnumeric filters fail validation',()=>{assert.throws(()=>inventoryQuery(new URLSearchParams('maxPrice=-1')));assert.throws(()=>inventoryQuery(new URLSearchParams('minYear=no')));});
+test('public inventory cannot query archived listings',()=>{const q=inventoryQuery(new URLSearchParams('status=ARCHIVED'));assert.deepEqual(q.where.status,{not:'ARCHIVED'});});
+test('vehicle schema rejects fractional monetary minor units',()=>{assert.equal(vehicleSchema.shape.price.safeParse(100.3).success,false);});

@@ -1,0 +1,178 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+}
+enum Role {
+  CUSTOMER
+  ADMIN
+}
+enum VehicleStatus {
+  AVAILABLE
+  RESERVED
+  SOLD
+  ARCHIVED
+}
+enum RequestStatus {
+  PENDING
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+}
+model User {
+  id String @id @default(cuid())
+  name String
+  email String @unique
+  passwordHash String
+  role Role @default(CUSTOMER)
+  phone String?
+  active Boolean @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  sessions Session[]
+  favorites Favorite[]
+  inquiries Inquiry[]
+  testDrives TestDrive[]
+  auditLogs AuditLog[]
+}
+model Session {
+  id String @id
+  userId String
+  expiresAt DateTime
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([expiresAt])
+}
+model Vehicle {
+  id String @id @default(cuid())
+  slug String @unique
+  brand String
+  model String
+  trim String @default("")
+  year Int
+  price Int
+  currency String @default("USD")
+  mileage Int
+  mpg Int?
+  transmission String
+  fuelType String
+  bodyType String
+  condition String
+  color String
+  interiorColor String @default("")
+  engine String
+  drivetrain String @default("AWD")
+  seats Int @default(5)
+  vin String? @unique
+  description String
+  features String[]
+  location String
+  city String
+  state String
+  zip String
+  status VehicleStatus @default(AVAILABLE)
+  featured Boolean @default(false)
+  demo Boolean @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  images VehicleImage[]
+  favorites Favorite[]
+  inquiries Inquiry[]
+  testDrives TestDrive[]
+  sales Sale[]
+  @@index([status, price])
+  @@index([brand, model])
+  @@index([state, city])
+  @@index([year, mileage])
+  @@index([createdAt])
+}
+model VehicleImage {
+  id String @id @default(cuid())
+  vehicleId String
+  storageKey String
+  altText String
+  sortOrder Int @default(0)
+  vehicle Vehicle @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  @@index([vehicleId, sortOrder])
+}
+model Favorite {
+  id String @id @default(cuid())
+  userId String
+  vehicleId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  vehicle Vehicle @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  @@unique([userId, vehicleId])
+}
+model Inquiry {
+  id String @id @default(cuid())
+  vehicleId String?
+  userId String?
+  customerName String
+  email String
+  phone String
+  message String
+  kind String @default("INFORMATION")
+  status RequestStatus @default(PENDING)
+  internalNotes String @default("")
+  createdAt DateTime @default(now())
+  vehicle Vehicle? @relation(fields: [vehicleId], references: [id], onDelete: Restrict)
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+  @@index([status, createdAt])
+}
+model TestDrive {
+  id String @id @default(cuid())
+  vehicleId String
+  userId String?
+  customerName String
+  email String
+  phone String
+  requestedDate String
+  requestedTime String
+  message String @default("")
+  status RequestStatus @default(PENDING)
+  createdAt DateTime @default(now())
+  vehicle Vehicle @relation(fields: [vehicleId], references: [id], onDelete: Restrict)
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+  @@index([status, requestedDate])
+}
+model AuditLog {
+  id String @id @default(cuid())
+  actorId String?
+  action String
+  entityType String
+  entityId String
+  timestamp DateTime @default(now())
+  actor User? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  @@index([timestamp])
+}
+model Setting {
+  id String @id @default("dealership")
+  email String @default("")
+  phone String @default("")
+  address String @default("")
+  hours String @default("Hours available upon request")
+  biography String @default("At AutoLux USA, our vision is to create a modern, welcoming, and transparent car-buying experience.")
+  portraitKey String @default("")
+  whatsapp String @default("")
+  showTestimonials Boolean @default(false)
+}
+model Testimonial {
+  id String @id @default(cuid())
+  name String
+  quote String
+  demo Boolean @default(true)
+}
+model Sale {
+  id String @id @default(cuid())
+  vehicleId String @unique
+  amount Int
+  soldAt DateTime
+  notes String @default("")
+  vehicle Vehicle @relation(fields: [vehicleId], references: [id], onDelete: Restrict)
+}
+model RateLimit {
+  id String @id
+  count Int
+  resetsAt DateTime
+  @@index([resetsAt])
+}
