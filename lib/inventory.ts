@@ -11,7 +11,7 @@ export function inventoryQuery(p: URLSearchParams, admin = false) {
   const q = p.get("q")?.trim().slice(0, 100);
   if (q)
     where.OR = ["brand", "model", "trim", "city"].map((k) => ({
-      [k]: { contains: q, mode: "insensitive" },
+      [k]: { contains: q },
     }));
   for (const key of [
     "brand",
@@ -25,7 +25,7 @@ export function inventoryQuery(p: URLSearchParams, admin = false) {
     "city",
   ] as const)
     if (p.get(key))
-      where[key] = { equals: p.get(key)!.slice(0, 100), mode: "insensitive" };
+      where[key] = { equals: p.get(key)!.slice(0, 100) };
   const status = p.get("status");
   if (
     status &&

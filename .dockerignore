@@ -4,6 +4,8 @@ node_modules
 .env*
 !.env.example
 uploads
+data
+*.db*
 .qa
 backups
 *.tsbuildinfo

@@ -478,9 +478,9 @@ async function handle(
             ? {
                 OR: [
                   {
-                    customerName: { contains: q, mode: "insensitive" as const },
+                    customerName: { contains: q },
                   },
-                  { email: { contains: q, mode: "insensitive" as const } },
+                  { email: { contains: q } },
                 ],
               }
             : {}),

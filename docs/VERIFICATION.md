@@ -1,23 +1,7 @@
-# Verification record
+# Verification
 
-## Executed successfully
+The application now uses SQLite through Prisma's better-sqlite3 adapter. The student deployment uses one application container and one persistent data volume. No Dockerfile solution is included.
 
-- Dependency installation and lockfile generation.
-- Prisma schema validation/client generation and initial SQL migration generation.
-- ESLint and TypeScript checks.
-- All 10 unit tests: password verification, public role restriction, input validation, dates, money, combined filters, pagination, and archive exclusion.
-- Next.js standalone production build, including static assets and native image libraries.
-- Dependency audit: zero reported vulnerabilities after compatible security pins.
-- Development API checks: liveness 200, readiness 503 without a database, cross-origin request rejection 403, invalid registration rejection 400.
-- Home-page layout screenshots at 320, 390, 768, 1440, and 1920 pixels. These visual checks used Playwright-only inventory fixtures. The application itself has no fixture fallback.
-- Two-page student PDF rendered and visually checked.
-- Ten-slide editable PowerPoint rendered and visually checked, package validation passed, notes verified, and repository hyperlink verified. Student files contain no terminal commands or completed Dockerfile solution.
+Passed locally: production build with TypeScript checking; ESLint; 11 automated tests; SQLite schema creation, JSON features, unique favorites, and persistence after reconnecting. The generated standalone SQLite adapter was import-checked. Dependency installation reported zero vulnerabilities. The two-slide PowerPoint passed package and layout checks; both slides and the one-page PDF were visually reviewed.
 
-## Not verified here
-
-- PostgreSQL migrations against a live database, authenticated database workflows, actual uploads, and persistence after container recreation. Local database startup was not approved.
-- Docker image builds, tools-container execution, container health, and named volumes. Docker is unavailable on this computer.
-- Full browser workflow suite against production. The complete suite did not finish. A standalone native-image tracing issue identified during smoke testing was fixed by including the native runtime libraries and rebuilding successfully, but the final HTTP startup was not retested because local startup was declined.
-- Docker Hub publication or EC2 deployment. The student will perform these steps.
-
-The source implements database-backed workflows, but successful compilation is not proof of end-to-end behavior. Complete the deployment and persistence exercises on the student's instance before calling the application production-verified. Real dealership contact details, portrait, vehicle photographs/specifications, privacy requirements, HTTPS, and operational backups still require configuration and review.
+Docker is not installed in the authoring environment, so an actual Docker image build, Linux container runtime, EC2 access, full browser workflows, and container-recreation persistence still need to be verified by the student. A database reconnect test is not a container-recreation test.

@@ -1,4 +1,3 @@
 #!/bin/sh
 set -eu
-node scripts/check-ready.mjs
-exec node server.js
+exec node scripts/start.mjs

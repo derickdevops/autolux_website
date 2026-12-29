@@ -1,17 +1,14 @@
-import pg from "pg";
-const client = new pg.Client({
-  connectionString: process.env.DATABASE_URL,
-  connectionTimeoutMillis: 5000,
-});
+import { PrismaClient } from '@prisma/client';
+import { PrismaBetterSqlite3 } from '@prisma/adapter-better-sqlite3';
+if (!process.env.DATABASE_URL?.startsWith('file:')) throw new Error('Set DATABASE_URL to the SQLite file URL.');
+const client = new PrismaClient({ adapter: new PrismaBetterSqlite3({ url: process.env.DATABASE_URL }) });
 try {
-  await client.connect();
-  await client.query('SELECT 1 FROM "Vehicle" LIMIT 0');
-  await client.query('SELECT 1 FROM "Session" LIMIT 0');
+  await client.vehicle.count();
+  await client.session.count();
+  console.log('SQLite database and schema are ready.');
 } catch {
-  console.error(
-    "Database/schema unavailable. Apply production migrations before starting AutoLux.",
-  );
+  console.error('SQLite database is not ready. Check migrations and data volume permissions.');
   process.exitCode = 1;
 } finally {
-  await client.end();
+  await client.$disconnect();
 }
