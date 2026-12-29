@@ -1,0 +1,7 @@
+# Replace YOUR_DOMAIN with a domain you control before running Caddy.
+YOUR_DOMAIN {
+  request_body {
+    max_size 11MB
+  }
+  reverse_proxy 127.0.0.1:3000
+}
