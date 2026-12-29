@@ -1,5 +1,7 @@
 # AutoLux USA
 
+The Dockerfile is intentionally omitted for the student exercise. Write it using the requirements in `docs/autolux-usa-dockerfile-exercise.pdf` before following the Docker deployment reference below.
+
 **AutoLux USA | Premium Cars by Ysairen Wendy**. Drive Your Dream.
 
 A US-focused vehicle marketplace with PostgreSQL-backed inventory, customer accounts, favorites, inquiries, test-drive requests, and a dealership management interface. USD prices use integer cents; mileage uses miles; dates display in American format. No purchases or card collection are implemented.
