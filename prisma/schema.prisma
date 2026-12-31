@@ -2,7 +2,7 @@ generator client {
   provider = "prisma-client-js"
 }
 datasource db {
-  provider = "postgresql"
+  provider = "sqlite"
 }
 enum Role {
   CUSTOMER
@@ -65,7 +65,7 @@ model Vehicle {
   seats Int @default(5)
   vin String? @unique
   description String
-  features String[]
+  features Json @default("[]")
   location String
   city String
   state String

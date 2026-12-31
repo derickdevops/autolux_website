@@ -61,10 +61,12 @@ export async function endSession() {
 }
 export async function rateLimit(scope: string, key: string, limit = 10) {
   const id = digest(scope + ":" + key);
+  const now = new Date().toISOString();
+  const reset = new Date(Date.now() + 10 * 60000).toISOString();
   const rows = await db().$queryRaw<{ count: number }[]>`
-    INSERT INTO "RateLimit" ("id", "count", "resetsAt") VALUES (${id}, 1, NOW() + INTERVAL '10 minutes')
-    ON CONFLICT ("id") DO UPDATE SET "count" = CASE WHEN "RateLimit"."resetsAt" < NOW() THEN 1 ELSE "RateLimit"."count" + 1 END,
-    "resetsAt" = CASE WHEN "RateLimit"."resetsAt" < NOW() THEN NOW() + INTERVAL '10 minutes' ELSE "RateLimit"."resetsAt" END RETURNING "count"`;
+    INSERT INTO "RateLimit" ("id", "count", "resetsAt") VALUES (${id}, 1, ${reset})
+    ON CONFLICT ("id") DO UPDATE SET "count" = CASE WHEN "RateLimit"."resetsAt" <= ${now} THEN 1 ELSE "RateLimit"."count" + 1 END,
+    "resetsAt" = CASE WHEN "RateLimit"."resetsAt" <= ${now} THEN ${reset} ELSE "RateLimit"."resetsAt" END RETURNING "count"`;
   if (Math.random() < 0.03)
     await db().rateLimit.deleteMany({
       where: { resetsAt: { lt: new Date() } },
