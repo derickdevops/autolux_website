@@ -1,0 +1,30 @@
+services:
+  autolux:
+    image: autolux-usa:v1
+    working_dir: /app
+    command: ["node", "scripts/start.mjs"]
+    init: true
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      APP_HOSTNAME: 0.0.0.0
+      APP_ORIGIN: ${APP_ORIGIN:?Set APP_ORIGIN in .env to your browser URL}
+      DATA_DIR: /app/data
+      DATABASE_URL: file:/app/data/autolux.db
+      UPLOAD_DIR: /app/data/uploads
+      ALLOW_DEMO_SEED: "false"
+    volumes:
+      - autolux-data:/app/data
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/ready',{signal:AbortSignal.timeout(5000)}).then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      start_period: 60s
+      retries: 3
+
+volumes:
+  autolux-data:
+    name: autolux-data

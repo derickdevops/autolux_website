@@ -6,7 +6,7 @@ Repository: https://github.com/derickdevops/autolux_website
 
 ## Student Docker Exercise
 
-The Dockerfile is deliberately omitted. Follow the two-slide PowerPoint or one-page PDF in `docs`. Use one single-stage Dockerfile and run one application container. No separate database container, Compose, or orchestration is required.
+The Dockerfile is deliberately omitted. Follow the two-slide PowerPoint or one-page PDF in `docs`. Use one single-stage Dockerfile and run one application container. No separate database container is required. Docker Compose is now supported as an alternative deployment method; see `docs/COMPOSE.md`. The original student handouts describe the Docker-only exercise.
 
 Use official Node.js 24 Debian, working directory `/app`, and the package lock. Install all dependencies, including the build and migration tools. The `build` package script generates Prisma Client, builds production assets, and prepares the standalone server. Set production mode after dependency installation and building.
 
