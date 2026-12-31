@@ -1,12 +1,15 @@
 services:
   autolux:
     image: autolux-usa:v1
+    build:
+      context: .
+      dockerfile: Dockerfile
     working_dir: /app
     command: ["node", "scripts/start.mjs"]
     init: true
     restart: unless-stopped
-    ports:
-      - "3000:3000"
+    expose:
+      - "3000"
     environment:
       NODE_ENV: production
       PORT: "3000"
@@ -23,6 +26,23 @@ services:
       interval: 30s
       timeout: 10s
       start_period: 60s
+      retries: 3
+
+  nginx:
+    image: autolux-nginx:v1
+    build:
+      context: ./docker/nginx
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+    depends_on:
+      autolux:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/healthz"]
+      interval: 30s
+      timeout: 5s
       retries: 3
 
 volumes:
