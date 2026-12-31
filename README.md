@@ -6,7 +6,7 @@ Repository: https://github.com/derickdevops/autolux_website
 
 ## Student Docker Exercise
 
-The Dockerfile is deliberately omitted. Follow the two-slide PowerPoint or one-page PDF in `docs`. Use one single-stage Dockerfile and run one application container. No separate database container is required. Docker Compose is now supported as an alternative deployment method; see `docs/COMPOSE.md`. The original student handouts describe the Docker-only exercise.
+The original student handouts in `docs` describe a Docker-only exercise. The updated deployment now includes two single-stage Dockerfiles and Docker Compose build contexts: one Next.js application service and one Nginx reverse proxy service. SQLite stays inside the application service; no separate database container is required. See `docs/COMPOSE.md` for the current deployment instructions.
 
 Use official Node.js 24 Debian, working directory `/app`, and the package lock. Install all dependencies, including the build and migration tools. The `build` package script generates Prisma Client, builds production assets, and prepares the standalone server. Set production mode after dependency installation and building.
 
@@ -24,7 +24,7 @@ SQLite is intended for this single-instance learning deployment, not a shared da
 
 ## EC2 Training
 
-Prepare an Ubuntu EC2 instance with Docker. Build and publish `autolux-usa:v1` using your own Docker Hub account, then pull it on the instance. Run one container with the persistent volume and map host port 3000 to container port 3000. Restrict inbound SSH and TCP 3000 to your public IP during testing.
+Prepare an Ubuntu EC2 instance with Docker and the Compose plugin. Follow `docs/COMPOSE.md` to build both images from their contexts and run the application plus Nginx. Host port 3000 maps to Nginx port 80; the application port stays private. Restrict inbound SSH and TCP 3000 to your public IP during testing.
 
 Visit `http://EC2_PUBLIC_IP:3000`. Inspect container status and logs. Check `/api/health` and `/api/ready`, then test customer accounts, favorites, inquiries, test drives, administrator listing changes, and image uploads. Recreate the container with the same volume and confirm that records and images remain. Use HTTPS before collecting real customer information.
 
