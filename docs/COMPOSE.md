@@ -24,6 +24,21 @@ docker/
 
 The application Dockerfile builds production assets, retains migration tools, and runs as the non-root `node` user. The Nginx Dockerfile copies the reverse proxy configuration into the official Nginx image. Each Dockerfile has only one FROM instruction.
 
+## Smaller Application Image
+
+The application uses `node:24-bookworm-slim` rather than the full Debian Node image. Native compilation tools are installed only for dependency installation and removed in the same layer. OpenSSL, CA certificates and the C++ runtime are retained. npm's download cache and Next.js's build cache are removed in their creation layers. Prisma, tsx and the other installed dependencies remain available because the single-stage deployment uses them for migrations, administrator setup and optional demo data.
+
+Rebuild and compare the actual local sizes:
+
+```bash
+docker compose build --pull autolux
+docker compose up -d
+docker image ls autolux-usa
+docker image ls autolux-nginx
+```
+
+No exact size reduction is guaranteed without building on the target architecture. A smaller image does not remove the Next.js build's RAM requirements. These optimizations do not touch the `autolux-data` volume. Old images and build caches can still occupy disk separately; do not delete volumes as image cleanup.
+
 ## Deploy On Ubuntu EC2
 
 Use an instance with enough memory for the Next.js build. The previous code-137 failure must be resolved first; Compose does not reduce build memory requirements. A larger instance is preferable to relying on swap.
